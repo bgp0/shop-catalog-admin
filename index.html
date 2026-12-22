@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northwind Goods — General Store Catalogue</title>
+<meta name="description" content="Northwind Goods: a fictional general store catalogue with search, cart, checkout and an admin panel. Built with HTML, CSS and vanilla JavaScript.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#catalogue">Skip to catalogue</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#" id="brandHome" aria-label="Northwind Goods home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M8 38 L24 10 L40 38 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 38 L24 24 L31 38" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text"><strong>Northwind Goods</strong><small>General store &middot; est. for demo</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <button type="button" class="nav-btn is-active" data-view="shop">Shop</button>
+      <button type="button" class="nav-btn" data-view="orders">My orders <span class="pill" id="ordersCount" hidden>0</span></button>
+      <button type="button" class="nav-btn" data-view="admin" id="adminNavBtn">Admin</button>
+    </nav>
+    <button type="button" class="cart-btn" id="openCartBtn" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.4" fill="currentColor"/><circle cx="18" cy="21" r="1.4" fill="currentColor"/></svg>
+      Cart <span class="pill pill-amber" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ SHOP VIEW ============ -->
+  <section id="view-shop" class="view">
+    <div class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Home &middot; Kitchen &middot; Fitness &middot; Tech</p>
+          <h1>Useful goods,<br>honestly priced.</h1>
+          <p class="hero-lede">Browse the Northwind catalogue, build a cart and check out in seconds. Store staff can update products, prices, stock and photos from the built-in admin panel — changes appear here instantly.</p>
+          <div class="hero-stats" aria-label="Catalogue summary">
+            <span><strong id="statProducts">12</strong> products</span>
+            <span><strong>4</strong> categories</span>
+            <span><strong>EGP</strong> pricing</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-card hc1"><svg viewBox="0 0 100 100"><circle cx="50" cy="42" r="22" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 64v18M36 86h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span>Home</span></div>
+          <div class="hero-card hc2"><svg viewBox="0 0 100 100"><circle cx="42" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="42" cy="50" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M62 38l24-14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><span>Kitchen</span></div>
+          <div class="hero-card hc3"><svg viewBox="0 0 100 100"><rect x="18" y="34" width="64" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 51h44" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span>Tech</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap" id="catalogue">
+      <div class="toolbar" role="search">
+        <label class="field grow">
+          <span>Search products</span>
+          <input type="search" id="searchInput" placeholder="Try &quot;kettle&quot;, &quot;lamp&quot;, &quot;yoga&quot;…" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="categoryFilter">
+            <option value="All">All categories</option>
+            <option value="Home">Home</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Tech">Tech</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Sort by</span>
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name A–Z</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="chip-row" id="chipRow" role="group" aria-label="Filter by category"></div>
+
+      <p class="result-line" id="resultLine" aria-live="polite"></p>
+      <div class="grid" id="productGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <h2>No products match</h2>
+        <p>Try a different search term or category.</p>
+        <button type="button" class="btn btn-ghost" id="clearFiltersBtn">Clear filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ORDERS VIEW ============ -->
+  <section id="view-orders" class="view" hidden>
+    <div class="wrap section-pad">
+      <h1 class="page-title">My orders</h1>
+      <p class="page-lede">Orders you place in this browser are saved here with their reference number and status.</p>
+      <div id="ordersList"></div>
+      <div class="empty" id="ordersEmpty" hidden>
+        <h2>No orders yet</h2>
+        <p>Add something from the catalogue and check out — your order will appear here.</p>
+        <button type="button" class="btn btn-primary" data-goto="shop">Browse the catalogue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <section id="view-admin" class="view" hidden>
+    <div class="wrap section-pad">
+      <div id="adminLogin" class="login-card">
+        <p class="eyebrow">Staff only</p>
+        <h1 class="page-title">Admin login</h1>
+        <p class="page-lede">Enter the demo PIN to manage the catalogue and orders.</p>
+        <form id="loginForm" novalidate>
+          <label class="field">
+            <span>Admin PIN</span>
+            <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••" aria-describedby="pinHint pinError">
+          </label>
+          <p class="hint" id="pinHint">Demo hint: the PIN is <strong>1234</strong>. This is a client-side demo check only — never use it to protect real data.</p>
+          <p class="form-error" id="pinError" role="alert" hidden>Incorrect PIN. Try the demo PIN shown above.</p>
+          <button type="submit" class="btn btn-primary btn-block">Open admin panel</button>
+        </form>
+      </div>
+
+      <div id="adminPanel" hidden>
+        <div class="admin-head">
+          <div>
+            <p class="eyebrow">Northwind Goods</p>
+            <h1 class="page-title">Admin panel</h1>
+            <p class="page-lede">Add, edit and delete products, upload photos, and fulfil orders. Every change saves to this browser and updates the customer catalogue instantly.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-ghost" id="resetCatalogueBtn">Reset to default catalogue</button>
+            <button type="button" class="btn btn-dark" id="logoutBtn">Log out</button>
+          </div>
+        </div>
+
+        <div class="admin-stats" id="adminStats" aria-label="Store summary"></div>
+
+        <div class="admin-layout">
+          <form class="panel" id="productForm" novalidate>
+            <h2 id="productFormTitle">Add a product</h2>
+            <input type="hidden" id="fId">
+            <label class="field"><span>Product name *</span>
+              <input type="text" id="fName" required maxlength="80" placeholder="e.g. Ceramic table lamp">
+            </label>
+            <label class="field"><span>Description *</span>
+              <textarea id="fDescription" required rows="3" maxlength="280" placeholder="What it is, materials, size, who it suits…"></textarea>
+            </label>
+            <div class="form-row">
+              <label class="field"><span>Price (EGP) *</span>
+                <input type="number" id="fPrice" required min="1" step="1" placeholder="450">
+              </label>
+              <label class="field"><span>Category *</span>
+                <select id="fCategory">
+                  <option value="Home">Home</option>
+                  <option value="Kitchen">Kitchen</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Tech">Tech</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field"><span>Stock *</span>
+                <input type="number" id="fStock" required min="0" step="1" placeholder="20">
+              </label>
+              <label class="field"><span>Rating (0–5) *</span>
+                <input type="number" id="fRating" required min="0" max="5" step="0.1" placeholder="4.5">
+              </label>
+            </div>
+            <div class="field">
+              <span>Product image</span>
+              <div class="image-tools">
+                <div class="image-preview" id="imagePreview" aria-label="Image preview">No image — illustrated card will be used</div>
+                <div class="image-inputs">
+                  <label class="btn btn-ghost file-btn">
+                    Upload from device
+                    <input type="file" id="fImageFile" accept="image/*" hidden>
+                  </label>
+                  <label class="field"><span>…or image URL</span>
+                    <input type="url" id="fImageUrl" placeholder="https://example.com/photo.jpg">
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-small" id="clearImageBtn">Remove image</button>
+                </div>
+              </div>
+              <p class="hint">Uploaded photos are read in the browser and stored as data URLs in localStorage. Keep them small (under ~500 KB) so browser storage does not fill up.</p>
+            </div>
+            <p class="form-error" id="productFormError" role="alert" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="saveProductBtn">Add product</button>
+              <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Cancel edit</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <h2>Catalogue (<span id="adminProductCount">0</span>)</h2>
+            <div class="admin-list" id="adminProductList"></div>
+          </div>
+        </div>
+
+        <div class="panel orders-panel">
+          <h2>Orders (<span id="adminOrderCount">0</span>)</h2>
+          <div id="adminOrdersList"></div>
+          <p class="hint" id="adminOrdersEmpty">No orders yet. Customer checkouts will appear here for fulfilment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Northwind Goods</strong> — a fictional demo store. Products, prices and orders are sample data stored only in your browser; nothing is really sold or shipped.</p>
+    <p class="footer-note">Built with HTML, CSS and vanilla JavaScript. No external dependencies.</p>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="overlay" id="cartOverlay" hidden></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="cartTitle">Your cart</h2>
+    <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <div id="cartItems"></div>
+    <p class="empty-inline" id="cartEmpty">Your cart is empty. Add something from the catalogue.</p>
+    <div id="cartSummary" hidden>
+      <div class="totals">
+        <div><span>Subtotal</span><strong id="cartSubtotal">EGP 0</strong></div>
+        <div><span>Delivery</span><strong id="cartDelivery">EGP 60</strong></div>
+        <div class="grand"><span>Total</span><strong id="cartTotal">EGP 0</strong></div>
+        <p class="hint">Free delivery on orders of EGP 1,500 or more.</p>
+      </div>
+      <form id="checkoutForm" novalidate>
+        <h3>Checkout</h3>
+        <label class="field"><span>Full name *</span><input type="text" id="coName" required autocomplete="name" placeholder="Your name"></label>
+        <label class="field"><span>Phone *</span><input type="tel" id="coPhone" required autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+        <label class="field"><span>Delivery address *</span><textarea id="coAddress" required rows="2" autocomplete="street-address" placeholder="Street, building, city"></textarea></label>
+        <label class="field"><span>Payment</span>
+          <select id="coPayment">
+            <option value="Cash on delivery">Cash on delivery</option>
+            <option value="Card on delivery">Card on delivery</option>
+            <option value="Bank transfer">Bank transfer</option>
+          </select>
+        </label>
+        <p class="form-error" id="checkoutError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Place order</button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<!-- Product detail modal -->
+<div class="modal-backdrop" id="detailBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button type="button" class="icon-btn modal-close" id="closeDetailBtn" aria-label="Close product details">&times;</button>
+    <div class="detail-layout">
+      <div class="detail-visual" id="detailVisual"></div>
+      <div class="detail-copy">
+        <p class="eyebrow" id="detailCategory"></p>
+        <h2 id="detailName"></h2>
+        <p class="rating" id="detailRating"></p>
+        <p id="detailDescription"></p>
+        <p class="detail-meta" id="detailStock"></p>
+        <p class="detail-price" id="detailPrice"></p>
+        <div class="qty-row">
+          <label for="detailQty">Quantity</label>
+          <div class="qty-control">
+            <button type="button" id="detailMinus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="detailQty" value="1" min="1" step="1">
+            <button type="button" id="detailPlus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" id="detailAddBtn">Add to cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order confirmation modal -->
+<div class="modal-backdrop" id="confirmBackdrop" hidden>
+  <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-badge" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 24.5l6 6L33 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="confirmTitle">Order placed</h2>
+    <p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-primary" id="confirmOrdersBtn">View my orders</button>
+      <button type="button" class="btn btn-ghost" id="confirmCloseBtn">Keep shopping</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
